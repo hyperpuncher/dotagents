@@ -142,4 +142,4 @@ It supports keyed and object forms. Available modifiers include `__duration`, `_
 - **bundler:** creates custom bundles and attribute aliases. Prefer the normal `data-*` names unless a legacy conflict cannot be isolated with `data-ignore`.
 - **Datastar Inspector:** inspect and filter signals, signal patches, persisted storage, and SSE events while debugging.
 - **Stellar CSS:** optional no-build design system based on CSS variables; it is separate from Datastar's reactivity model.
-- **Rocket:** Pro's typed web-component API. See [Rocket](rocket.md).
+- **Rocket:** moved out of Pro into a free separate bundle. See [Rocket](rocket.md).

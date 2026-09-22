@@ -1,12 +1,16 @@
 # rocket
 
-Rocket is Datastar Pro's beta API for typed, reactive web components. Import it from the licensed, project-hosted Pro bundle:
+Rocket is Datastar's beta API for typed, reactive web components. It ships in the free `datastar-rocket.js` bundle, which includes core Datastar, so load it instead of `datastar.js`:
 
-```js
-import { createCodec, publishRocketManifests, rocket } from "/bundles/datastar-pro.js";
+```html
+<script type="module" src="/path/to/datastar-rocket.js"></script>
 ```
 
-Check the project's pinned version because the API is beta.
+```js
+import { createCodec, publishRocketManifests, rocket } from "/path/to/datastar-rocket.js";
+```
+
+A matching `datastar-rocket.d.ts` is available for TypeScript and editor autocomplete. Check the project's pinned Datastar/Rocket version because the API is beta and subject to change.
 
 ## component anatomy
 
@@ -224,7 +228,8 @@ Supported families are `data-bind`, `data-computed`, `data-indicator`, and `data
 
 ## rules
 
-- remember Rocket is beta and pin the Pro version.
+- remember Rocket is beta and subject to change; pin the Datastar/Rocket version.
+- do not name a local action `dispatchRocket`; that name is reserved for Rocket's internal dispatcher.
 - prefer props for public state and `$$` for private reactive state.
 - keep setup behavior out of `render`; keep ref-dependent work in `onFirstRender`.
 - register cleanup for timers, observers, subscriptions, and third-party instances.

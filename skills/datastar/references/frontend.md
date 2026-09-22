@@ -127,6 +127,7 @@ Keyed signal attributes default to camel-case names. Other keyed attributes defa
 <button data-on:click="@post('/items')">create</button>
 <button data-on:click="@put('/items/1')">replace</button>
 <button data-on:click="@patch('/items/1')">update</button>
+<button data-on:click="@query('/items')">query</button>
 <button data-on:click="@delete('/items/1')">delete</button>
 ```
 
@@ -142,7 +143,9 @@ All signatures are `@method(uri, options = {})`. Options:
 - `retryInterval`, `retryScaler`, `retryMaxWait`, `retryMaxCount`
 - `requestCancellation`: `'auto'`, `'cleanup'`, `'disabled'`, or an `AbortController`
 
-GET and DELETE send signals in a `datastar` query parameter. POST, PUT, and PATCH send them as a JSON body. Requests include `Datastar-Request: true`. Signals prefixed with `_` are excluded by default.
+GET and DELETE send signals in a `datastar` query parameter. POST, PUT, PATCH, and QUERY send them as a JSON body. Requests include `Datastar-Request: true`. Signals prefixed with `_` are excluded by default.
+
+Use `@query` for read-only operations whose signals are large or complex. `QUERY` is safe and idempotent like GET but carries the payload in the request body, so it avoids encoding a large query into the URI.
 
 Prefer this default signal payload for ordinary Datastar requests, and send all relevant signals rather than maintaining partial payload filters. Use `{contentType: 'form'}` when native form validation/encoding is required, an existing endpoint expects form data, or files should be uploaded with `multipart/form-data`. Form mode validates and sends form controls instead of signals.
 
@@ -156,8 +159,10 @@ Keep expressions small. Pass values into external functions and return results; 
 
 Never insert unescaped user input into Datastar expressions: expressions can execute JavaScript. Signals are visible and user-modifiable, so never place secrets in them and always validate and authorize requests on the backend. If unsafe content cannot be escaped, isolate it under `data-ignore`.
 
-Datastar evaluates expressions with `Function()`. A Content Security Policy must therefore allow `'unsafe-eval'` in `script-src`; account for this explicitly instead of weakening other directives unnecessarily.
+Datastar evaluates expressions with `Function()` by default, so a Content Security Policy must allow `'unsafe-eval'` in `script-src`. To avoid `unsafe-eval`, add a `data-nonce` attribute to the `html` element (or `data-star-nonce` with the aliased bundle) matching a `script-src 'nonce-...'`; Datastar then compiles expressions through nonce'd scripts. CSP mode still does not sanitize expressions.
 
 ## pro features
 
-When the project has a valid license and a version-matched Pro bundle, see [Datastar Pro](pro.md) for `data-animate`, validation, media queries, frame/resize observers, persistence, URL synchronization, scrolling, transitions, Pro actions, tooling, and Rocket.
+When the project has a valid license and a version-matched Pro bundle, see [Datastar Pro](pro.md) for `data-animate`, validation, media queries, frame/resize observers, persistence, URL synchronization, scrolling, transitions, Pro actions, and tooling.
+
+Rocket is no longer part of Pro. It ships in the free `datastar-rocket.js` bundle (core Datastar plus Rocket); see [Rocket](rocket.md).

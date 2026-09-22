@@ -5,7 +5,8 @@
 Datastar backend actions send `Datastar-Request: true`.
 
 - GET and DELETE put signals in the `datastar` query parameter.
-- POST, PUT, and PATCH send signals as JSON by default.
+- POST, PUT, PATCH, and QUERY send signals as JSON by default.
+- QUERY is safe and idempotent like GET but takes its signals in the body, so it suits large or complex read queries.
 - `{contentType: 'form'}` submits the closest form, or the form selected by `selector`, and does not send signals.
 - signals beginning with `_` are excluded by default.
 
