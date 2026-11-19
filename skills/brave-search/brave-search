@@ -4,8 +4,7 @@ q="$1"
 tmpfile=$(mktemp --suffix=.md)
 trap 'rm "$tmpfile"' EXIT
 
-scrapling extract fetch \
-	--disable-resources \
+scrapling extract get \
 	--ai-targeted \
 	--proxy "$PROXY_URL" \
 	--css-selector ".result-content" \
