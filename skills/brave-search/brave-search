@@ -11,5 +11,26 @@ scrapling extract get \
 	"https://search.brave.com/search?q=$q" \
 	"$tmpfile" 2>/dev/null
 
-sd "(!?\[.*?imgs\.search\.brave\.com|.*›).*\n*" "" <"$tmpfile" |
-	sd -A "\n{3,}" "\n\n"
+awk '
+BEGIN { count = 0; in_header = 0; skip_blank = 0 }
+/^\[!\[\]\(https:\/\/imgs\.search\.brave\.com\// { next }
+/^\[!\[.*\]\(https:\/\/imgs\.search\.brave\.com\// {
+	if (count >= 10) exit
+	in_header = 1
+	next
+}
+in_header {
+	if ($0 ~ /\]\([^)]+\)$/) {
+		print "[" $0
+		in_header = 0
+		skip_blank = 1
+		count++
+	}
+	next
+}
+skip_blank && /^[[:space:]]*$/ {
+	skip_blank = 0
+	next
+}
+{ skip_blank = 0; print }
+' "$tmpfile" | sd -A "\n{3,}" "\n\n"
