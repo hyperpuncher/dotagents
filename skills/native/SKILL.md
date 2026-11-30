@@ -1,0 +1,63 @@
+---
+name: native
+description: Build, optimize, test, package, and debug native Odin applications with Clay and SDL3 across Linux, macOS, Windows, WASM, Odroid/ARM64, webOS, and Android. Covers UI layout, rendering, text, editing, worker ownership, justfiles, Linux desktop integration, TV/media playback, and native CI/releases.
+---
+
+# native Odin + Clay + SDL3
+
+use this guide for native Odin apps without forcing one app's product choices onto another.
+
+## start here
+
+1. read project instructions, `justfile`, and the current diff. preserve unrelated work.
+2. check the pinned Odin version, Clay revision, native library versions, target ABI, and SDL renderer. bindings and loaded libraries can differ.
+3. read relevant local docs (`~/docs/`) and installed source in full. match the pinned API, not newer upstream examples.
+4. reproduce with the real font, scale, input, and renderer. separate measured facts from hypotheses.
+5. remove repeated or wrong work before adding machinery. verify with the cheapest real test and state what was not tested.
+
+## references
+
+resolve paths relative to this skill directory. read only the relevant references, in full.
+
+| topic                                                                   | reference                                          |
+| ----------------------------------------------------------------------- | -------------------------------------------------- |
+| project layout, `justfile` contract, text-backend choice, repo map      | [alignment](references/alignment.md)               |
+| Odin ownership, arenas, worker queues, C ABI, background pools          | [odin and workers](references/odin-and-workers.md) |
+| Clay lifecycle, clip limits, virtualization, scrolling, hit testing     | [layout and input](references/layout-and-input.md) |
+| rounded shapes, masks, fades, SVG icons, artwork decode/upload          | [rendering](references/rendering.md)               |
+| `SDL_ttf`, native text (Pango/CoreText/DWrite), `stb_truetype`, fitting | [text](references/text.md)                         |
+| `core:text/edit`, graphemes, selection, undo, IME, caret geometry       | [editing](references/editing.md)                   |
+| profiling, event-driven idle loop, deadlines, cache budgets             | [performance](references/performance.md)           |
+| parallel test runner, visual checks, local-first verification           | [testing](references/testing.md)                   |
+| clipboard, Wayland DnD, FileManager1, UDisks2, trash, libarchive        | [linux desktop](references/linux-desktop.md)       |
+| webOS, Odroid/ARM64, libmpv, Starfish, FFmpeg, subtitles, CEC           | [tv and media](references/tv-and-media.md)         |
+| GitHub Actions matrices, native packaging, AUR/bundles, releases        | [ci and packaging](references/ci-and-packaging.md) |
+
+## first checks for recurring failures
+
+| symptom                                  | check first                                                          |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| glyph edges distort at some positions    | final physical-pixel text position; round after scaling              |
+| text looks soft on a large display       | actual render-buffer size and font raster size, not panel resolution |
+| bold title looks indented                | glyph left bearing vs advance width                                  |
+| caret stops on trailing spaces           | shared shaped layout and `TTF_SetTextWrapWhitespaceVisible`          |
+| scrolling re-rasterizes unchanged labels | content-keyed LRU cache instead of call-order slots                  |
+| animated bars wobble at the bottom       | round both edges, then subtract to get size                          |
+| Clay array overflow while scrolling      | per-caption clips (100-container table), offscreen rows, stable IDs  |
+| selection jumps when idle                | scroll update without a matching layout                              |
+| offscreen rows catch clicks              | clip-aware hit testing and SDL coordinate conversion                 |
+| idle CPU or frozen hold-drag             | deadline processing before `SDL_WaitEventTimeout`                    |
+| UI work continues while hidden           | `SDL_GetWindowFlags`; skip redraws, keep media tick separate         |
+| image arrivals stall frames              | decode on worker; bound texture uploads per frame                    |
+| image/label mismatch after sorting       | stable source index, not display order                               |
+| crash on next page append                | moved arena owner with stale dynamic-array allocator pointers        |
+| close hangs after playback failure       | cancellation reaches I/O, decoder callbacks, and queue waits         |
+| arm64 worker exits or hangs on poll      | native arm64 run; check syscall wrapper (`ppoll` vs `poll`)          |
+| 4K capture still looks like 1080p        | downstream compositor and graphics plane, not only SDL buffer        |
+
+## rules across all topics
+
+- keep SDL window, renderer, and texture calls on the renderer thread. workers own network, I/O, and decoding.
+- Clay borrows text and payloads. keep backing data alive through command consumption.
+- never log credentials, signed URLs, or full private requests.
+- ask before running visible desktop/TV actions or changing system firmware, services, or remote bindings.
