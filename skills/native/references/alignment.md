@@ -36,7 +36,7 @@ separate daily tasks from setup, device deploys, and publishing:
 ## Clay vendoring
 
 - pin one `vendor/clay/clay.h` and match `vendor/clay/clay.odin` to it.
-- standardize prebuilt archive paths across repos: `vendor/clay/linux-amd64/clay.a`, `vendor/clay/linux-arm64/clay.a`, `vendor/clay/macos/clay.a`, `vendor/clay/macos-arm64/clay.a`, `vendor/clay/windows/clay.lib`, `vendor/clay/wasm/clay.o`.
+- standardize prebuilt archive paths across repos: `vendor/clay/linux/clay.a` (matches upstream Clay), `vendor/clay/linux-arm64/clay.a`, `vendor/clay/macos/clay.a`, `vendor/clay/macos-arm64/clay.a`, `vendor/clay/windows/clay.lib`, `vendor/clay/wasm/clay.o`.
 - on x86_64 Linux, compile `clay.a` with `-march=x86-64 -mtune=generic -fPIC -O3` so release binaries stay portable.
 
 ## choosing a text backend
