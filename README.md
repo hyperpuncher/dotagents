@@ -3,14 +3,23 @@
 ## install
 
 ```sh
-bunx skills add hyperpuncher/dotagents
+# link AGENTS.md into pi
+just agents
+
+# link a skill globally (~/.agents/skills/<skill>)
+just link brave-search
+
+# link a skill into a project (<dir>/.agents/skills/<skill>)
+just link datastar ../my-project
+
+# unlink
+just unlink datastar ../my-project
 ```
 
 ## skills
 
 | skill                                        | description                        |
 | -------------------------------------------- | ---------------------------------- |
-| [basecoat](skills/basecoat/SKILL.md)         | Tailwind CSS component library     |
 | [brave-search](skills/brave-search/SKILL.md) | Web search via Brave search engine |
 | [chough](skills/chough/SKILL.md)             | Fast ASR CLI tool for transcribing |
 | [datastar](skills/datastar/SKILL.md)         | Hypermedia framework               |
