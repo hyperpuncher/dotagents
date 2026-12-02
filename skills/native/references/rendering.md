@@ -18,6 +18,7 @@ common geometry bugs:
 - Clay colors are 0..255; `SDL_FColor` is 0..1.
 - `SDL_RenderGeometry` uses per-vertex color and ignores `SDL_SetTextureColorMod` / `AlphaMod`, while the texture's **blend mode still applies** (enable alpha blending for textured fringes).
 - for edge-anchored animated bars, round `left/right/top/bottom` first, then subtract to get `w/h` so the bottom edge never wobbles.
+- SDL's software `SDL_RenderGeometry` truncates float vertices to integer pixels, making small circular textures jagged. on software overlay surfaces, pre-mask circular artwork with a sub-pixel SDF alpha mask on the `SDL_Surface` once and draw via `SDL_RenderTexture` instead of `SDL_RenderGeometry`.
 
 ## shadows and fades
 

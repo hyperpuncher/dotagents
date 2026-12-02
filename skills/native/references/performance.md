@@ -34,11 +34,14 @@ deadline rules:
 - virtualize long lists/tables in Clay and restrict hit testing and artwork retention to visible rows + overscan.
 - keep one rounded geometry model shared between height calculations and Clay declarations.
 - cache fitted labels by content revision + width + scale.
+- in Clay text rendering, skip per-frame `fit_text` / `TTF_GetStringSize` calls when the text is not continued across lines and `command.boundingBox.width <= available` (Clay already measured it).
+- when capping per-frame worker texture uploads, count only actual uploads (not stale/dropped or non-image replies) and re-push the worker wake event if the queue still has items so remaining uploads do not stall behind `SDL_WaitEventTimeout`.
+- for libmpv playback loops, prefer `mpv_observe_property` + `MPV_EVENT_PROPERTY_CHANGE` over polling `mpv_get_property` on every wait tick.
 - invalidate by explicit revision or dirty flag, not by item count (a reloaded list with the same length can have different order or items).
 - log structured, sanitized network requests and group by endpoint shape to catch retry loops or unnecessary polling. rotate/bound log files.
 
 ## cache and startup budgets
 
 - **texture caches:** estimate bytes from `w * h * bpp`, protect visible/active artwork, collect and sort eviction candidates once when trimming, and free textures only after `SDL_RenderPresent`.
-- **disk caches:** keep freshness TTL separate from size/age eviction, validate payloads before reuse, replace important state atomically, and never let pacing delay cache hits.
+- **disk caches:** keep freshness TTL separate from size/age eviction, validate payloads before reuse, replace important state atomically, never let pacing delay cache hits, and track total bytes in memory behind a mutex after the initial scan so downloads do not glob and stat the whole cache directory on every write.
 - **startup snapshots (`xenon`):** show a persisted catalog/prepared-pixel snapshot immediately, validate in the background, and keep the last good snapshot if refresh fails. key derived pixels by source version, dimensions, and format version.

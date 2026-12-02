@@ -7,6 +7,7 @@ check installed `core:` and `vendor:` packages before writing helpers. use SDL3 
 - use `or_return` only when callee and caller failure contracts match.
 - with `#shared_nil` error unions, verify the zero representation of every member so a zero enum value is never treated as success.
 - keep long-lived state separate from frame scratch. do not introduce an arena or `App` wrapper just for uniformity.
+- `core:os` `os.process_start` already searches `PATH` with `.EXEC` on POSIX (no need to reimplement `PATH` scanning), but is not thread-safe and must be serialized with a mutex when called from multiple threads.
 
 ## strings, slices, and maps
 
@@ -33,6 +34,7 @@ dest.cards.allocator = alloc
 - never move an arena or sync primitive while workers can access it. allocate the owner at a stable address to avoid moves altogether.
 - clear moved-from ownership so only the destination destroys the arena.
 - test a move followed by enough appends to trigger reallocation.
+- for large temporary JSON payloads (such as API responses), pass a scratch `mem.Dynamic_Arena` to `json.parse(..., allocator = mem.dynamic_arena_allocator(&arena))` and free the whole AST with `mem.dynamic_arena_destroy(&arena)` instead of recursive `json.destroy_value`. `Dynamic_Arena` also avoids large virtual reservations on 32-bit targets.
 
 ## worker handoff contract
 
@@ -90,3 +92,4 @@ when one large job (like a recursive folder scan) can starve small visible jobs:
 - declare dynamically loaded C function pointers as `proc "c"`, not only callbacks.
 - use `fmt.caprintf` / `fmt.ctprintf` cleanly; only use `context.temp_allocator` on threads that call `free_all(context.temp_allocator)` each iteration.
 - for C++ libraries (classes, `std::string`, RAII), write a thin C adapter and keep application logic in Odin.
+- `curl_global_init` and `curl_global_cleanup` are not thread-safe. guard them with a mutex-protected refcount when multiple worker threads open clients, and set `CURLOPT_ACCEPT_ENCODING` to `""` so libcurl negotiates all compiled-in encodings (`zstd`, `br`, `gzip`, `deflate`) automatically.

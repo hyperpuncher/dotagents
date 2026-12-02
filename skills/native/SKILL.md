@@ -54,6 +54,8 @@ resolve paths relative to this skill directory. read only the relevant reference
 | close hangs after playback failure       | cancellation reaches I/O, decoder callbacks, and queue waits         |
 | arm64 worker exits or hangs on poll      | native arm64 run; check syscall wrapper (`ppoll` vs `poll`)          |
 | 4K capture still looks like 1080p        | downstream compositor and graphics plane, not only SDL buffer        |
+| Android ARM32 crash in Clay measure_text | softfp AAPCS vs Odin `is_hfa`; use softfp-patched Odin for armeabi-v7a |
+| Android TV UI 2x large or stale frame    | `height / 1080` scale (not xhdpi 2.0); set `SurfaceView` `GONE` on stop |
 
 ## rules across all topics
 
