@@ -2,7 +2,6 @@
 
 - use lowercase wherever possible, except when exact casing matters
 - no em-dashes
-- when pointing to a local file, use a clickable markdown link with its verified absolute `file://` URL
 - write replies and technical documentation about 80% of the way to ASD-STE100 Simplified Technical English
 
 ## workflow
