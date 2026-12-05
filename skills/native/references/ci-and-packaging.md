@@ -16,7 +16,7 @@ keep build/test, package verification, and publication separate.
 
 ## platform packaging notes
 
-- **Linux / AUR:** validate shell scripts with `shellcheck`, `.desktop` files with `desktop-file-validate`, and build binary + `-git` `PKGBUILD`s as a non-root user against the local checkout/archive before tagging. keep real runtime deps (`xdg-open`, font providers, UDisks2) even when ELF scanners do not list them.
+- **Linux / AUR / Debian:** validate shell scripts with `shellcheck`, `.desktop` files with `desktop-file-validate`, and workflows with `actionlint`. build AUR `PKGBUILD`s as a non-root user before tagging. for `.deb`, reuse `install.sh`, place licenses in `/usr/share/doc/<pkg>` (with `copyright`), set `umask 022` and `chmod 0755` on staging root and `DEBIAN`, validate Debian version syntax, build with `dpkg-deb --root-owner-group -Zxz`, and smoke-test `apt-get install -y --no-install-recommends ./pkg.deb` in CI. remember `actions/upload-artifact@v7` with `archive: false` uploads one file per step. keep real runtime deps (`xdg-utils`, font providers, UDisks2) even when ELF scanners omit them.
 - **Windows:** load MSVC + Windows SDK once, run shared scripts under Git Bash with `MSYS_NO_PATHCONV=1`, use relative paths under `build/` for native curl (not `/tmp`), select Windows `tar.exe` explicitly for ZIP bundles, and bundle dynamically loaded codecs (such as SDL_image WebP DLLs).
 - **macOS:** choose either bundled dylibs or declared Homebrew dependencies consistently. distinguish missing dylibs from Gatekeeper rejections via terminal/crash logs.
 

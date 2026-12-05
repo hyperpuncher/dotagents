@@ -2,7 +2,7 @@
 
 ## use standard Odin first
 
-check installed `core:` and `vendor:` packages before writing helpers. use SDL3 combined modifier masks (`sdl.KMOD_CTRL`, `KMOD_SHIFT`, `KMOD_ALT`, `KMOD_GUI`), enum-indexed arrays instead of parallel named fields, `defer`, `core:sync/chan`, and `core:container/queue`.
+check installed `core:` and `vendor:` packages before writing helpers. prefer `core:encoding/endian` and native endian types (`u128be`), `core:math/bits.rotate_left32`, `core:slice` (`contains`, `linear_search`), `core:strings` (`partition`, `split_iterator`, `trim_prefix` for zero-alloc parsing), `sync.mutex_guard`, SDL3 combined modifier masks (`sdl.KMOD_CTRL`, `KMOD_SHIFT`, `KMOD_ALT`, `KMOD_GUI`), enum-indexed arrays, `defer`, `core:sync/chan`, and `core:container/queue`. avoid `#+feature using-stmt`; use explicit receiver prefixes.
 
 - use `or_return` only when callee and caller failure contracts match.
 - with `#shared_nil` error unions, verify the zero representation of every member so a zero enum value is never treated as success.
@@ -18,20 +18,15 @@ Odin strings and slices are views. assigning them or inserting them as map keys 
 - reset `context.temp_allocator` only after all borrowers (including Clay render commands) finish.
 - document owned vs borrowed strings, C pointers, and SDL handles at every boundary.
 - independently replaced long-lived strings need delete-on-replace; a never-reset arena leaks old values until exit.
+- `slice.into_dynamic(s)` sets `len = 0` and `allocator = nil_allocator()` (for fixed-buffer appends, not ownership transfer). to wrap an allocator-owned `[]u8` as `[dynamic]u8` zero-copy, build `runtime.Raw_Dynamic_Array{data = raw_data(s), len = len(s), cap = len(s), allocator = context.allocator}` and transmute.
 
 ## response arenas and moves
 
 `core:mem/virtual` arenas fit page/response objects whose fields share one lifetime.
 
-**critical:** `virtual.arena_allocator(&owner.arena)` stores a pointer to `owner.arena`. dynamic arrays inside `owner` keep that pointer. after moving an arena-owning struct into its final location, rebind every growable array (including nested ones) before any append:
+**critical:** `virtual.arena_allocator(&owner.arena)` stores a pointer to `owner.arena`. prefer heap-allocating a `.Single_Thread` `^virtual.Arena` (`arena.flags = {.Single_Thread}`, Odin `dev-2026-11+`) so moving the owning struct never invalidates dynamic-array allocators and avoids per-alloc atomics.
 
-```odin
-alloc := virtual.arena_allocator(&dest.arena)
-dest.rows.allocator = alloc
-dest.cards.allocator = alloc
-```
-
-- never move an arena or sync primitive while workers can access it. allocate the owner at a stable address to avoid moves altogether.
+- when an arena owner is allocated on one thread and destroyed on another (for example a background state writer), allocate and free it with `runtime.default_context()` so test tracking allocators never mismatch across threads.
 - clear moved-from ownership so only the destination destroys the arena.
 - test a move followed by enough appends to trigger reallocation.
 - for large temporary JSON payloads (such as API responses), pass a scratch `mem.Dynamic_Arena` to `json.parse(..., allocator = mem.dynamic_arena_allocator(&arena))` and free the whole AST with `mem.dynamic_arena_destroy(&arena)` instead of recursive `json.destroy_value`. `Dynamic_Arena` also avoids large virtual reservations on 32-bit targets.
@@ -92,4 +87,4 @@ when one large job (like a recursive folder scan) can starve small visible jobs:
 - declare dynamically loaded C function pointers as `proc "c"`, not only callbacks.
 - use `fmt.caprintf` / `fmt.ctprintf` cleanly; only use `context.temp_allocator` on threads that call `free_all(context.temp_allocator)` each iteration.
 - for C++ libraries (classes, `std::string`, RAII), write a thin C adapter and keep application logic in Odin.
-- `curl_global_init` and `curl_global_cleanup` are not thread-safe. guard them with a mutex-protected refcount when multiple worker threads open clients, and set `CURLOPT_ACCEPT_ENCODING` to `""` so libcurl negotiates all compiled-in encodings (`zstd`, `br`, `gzip`, `deflate`) automatically.
+- `curl_global_init` and `curl_global_cleanup` are not thread-safe. guard them with `sync.once_do` or a mutex-protected refcount, reuse one thread-confined easy handle per worker (including seek streams, not just background downloaders) so sequential probes skip TCP+TLS handshakes, and set `CURLOPT_ACCEPT_ENCODING` to `""` on non-ranged requests so libcurl negotiates `zstd`/`br`/`gzip` automatically.

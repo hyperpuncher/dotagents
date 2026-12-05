@@ -44,6 +44,8 @@ use the exact same rounded gaps, padding, and heights in height calculations and
 
 ## scrolling and navigation
 
+- prefer Clay's polymorphic `clay.UI(clay.ID(...))` over `clay.UI_WithId`, and `clay.SizingGrow()` / `clay.SizingFit()` (default `{}`). use `sdl.GetWindowPixelDensity` for scale and `sdl.PointInRectFloat` for box hit tests.
+- round `clip.childOffset` to whole pixels (`{math.round(offset.x), math.round(offset.y)}`) while keeping Clay's internal `scrollPosition` fractional for smooth easing, so stacked text lines never jitter by 1px.
 - never call scroll updates without a matching layout pass; Clay can discard saved scroll state.
 - pick one owner for scroll offsets: Clay scrolling or app-managed smooth scrolling. never let both integrate the same wheel event.
 - smooth scroll, hold-drag, and inertia need frames without new input; step them before the idle wait.
@@ -58,6 +60,7 @@ use the exact same rounded gaps, padding, and heights in height calculations and
 - convert pointer coordinates with SDL and intersect hit bounds with the visible clip rect so offscreen rows cannot catch clicks.
 - stop overlay/menu clicks from falling through to underlying cards. set decorative overlays and fades to pointer passthrough.
 - constrain context menus to the viewport without breaking their anchor logic.
+- floating menus with default pointer capture clear `clay.PointerOver` on the row underneath; store the target `clay.ElementId` (and stable URI/identity) on the menu to keep the clicked row highlighted while open.
 
 ## renderer clip stack
 

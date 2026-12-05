@@ -39,7 +39,8 @@ use one native layout object as the authority for size, ink bounds, baseline, fi
 - keep native font handles private behind a small C ABI when bindings do not match the pinned compiler.
 - map UTF-8 byte offsets <-> UTF-16 indices (Windows/macOS) without splitting surrogate pairs, then snap to grapheme boundaries.
 - premultiplied ARGB32 output requires `SDL_BLENDMODE_BLEND_PREMULTIPLIED`.
-- pass foreground RGB as a rasterization input instead of tinting the whole texture so color emoji keep their own colors. multiply both RGB and alpha for opacity.
+- **monochrome vs color emoji:** render monochrome text (pure ASCII, or non-ASCII with all `R == G == B` pixels on first raster) once in white `(255, 255, 255)` and tint on the GPU via `SDL_SetTextureColorMod(r*a/255, g*a/255, b*a/255)` + `SDL_SetTextureAlphaMod(a)` under `SDL_BLENDMODE_BLEND_PREMULTIPLIED`. this avoids CPU re-rasterization and texture churn on hover, active highlights, and theme switches. bake foreground RGB only when colored pixels (emoji) are present.
+- in Pango, cache `PangoFontDescription` and ellipsis width per `(size, weight)` on the engine. for single-line LTR fitting, use `pango_layout_line_x_to_index` + `pango_layout_get_cursor_pos` directly on the already-shaped layout instead of `pango_layout_copy` + `PANGO_ELLIPSIZE_END` (fall back to `pango_layout_copy` only for multiline or RTL runs).
 - bound raster width, height, stride, and total bytes before allocating. space-only strings have valid metrics even with no texture.
 - do not bundle Pango/Cairo onto platforms without it (like webOS) unless a real feature gap justifies the extra ~9 MiB of libraries and startup/RSS cost.
 

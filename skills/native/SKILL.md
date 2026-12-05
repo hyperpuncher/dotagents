@@ -35,26 +35,29 @@ resolve paths relative to this skill directory. read only the relevant reference
 
 ## first checks for recurring failures
 
-| symptom                                  | check first                                                          |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| glyph edges distort at some positions    | final physical-pixel text position; round after scaling              |
-| text looks soft on a large display       | actual render-buffer size and font raster size, not panel resolution |
-| bold title looks indented                | glyph left bearing vs advance width                                  |
-| caret stops on trailing spaces           | shared shaped layout and `TTF_SetTextWrapWhitespaceVisible`          |
-| scrolling re-rasterizes unchanged labels | content-keyed LRU cache instead of call-order slots                  |
-| animated bars wobble at the bottom       | round both edges, then subtract to get size                          |
-| Clay array overflow while scrolling      | per-caption clips (100-container table), offscreen rows, stable IDs  |
-| selection jumps when idle                | scroll update without a matching layout                              |
-| offscreen rows catch clicks              | clip-aware hit testing and SDL coordinate conversion                 |
-| idle CPU or frozen hold-drag             | deadline processing before `SDL_WaitEventTimeout`                    |
-| UI work continues while hidden           | `SDL_GetWindowFlags`; skip redraws, keep media tick separate         |
-| image arrivals stall frames              | decode on worker; bound texture uploads per frame                    |
-| image/label mismatch after sorting       | stable source index, not display order                               |
-| crash on next page append                | moved arena owner with stale dynamic-array allocator pointers        |
-| close hangs after playback failure       | cancellation reaches I/O, decoder callbacks, and queue waits         |
-| arm64 worker exits or hangs on poll      | native arm64 run; check syscall wrapper (`ppoll` vs `poll`)          |
-| 4K capture still looks like 1080p        | downstream compositor and graphics plane, not only SDL buffer        |
-| Android ARM32 crash in Clay measure_text | softfp AAPCS vs Odin `is_hfa`; use softfp-patched Odin for armeabi-v7a |
+| symptom                                  | check first                                                             |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| glyph edges distort at some positions    | final physical-pixel text position; round after scaling                 |
+| stacked text lines jitter 1px on scroll  | round `childOffset` to whole pixels; keep fractional `scrollPosition`   |
+| row highlight vanishes on right click    | floating menu captures pointer; track target `ElementId` + URI          |
+| text looks soft on a large display       | actual render-buffer size and font raster size, not panel resolution    |
+| bold title looks indented                | glyph left bearing vs advance width                                     |
+| caret stops on trailing spaces           | shared shaped layout and `TTF_SetTextWrapWhitespaceVisible`             |
+| scrolling re-rasterizes unchanged labels | content-keyed LRU cache instead of call-order slots                     |
+| animated bars wobble at the bottom       | round both edges, then subtract to get size                             |
+| Clay array overflow while scrolling      | per-caption clips (100-container table), offscreen rows, stable IDs     |
+| selection jumps when idle                | scroll update without a matching layout                                 |
+| offscreen rows catch clicks              | clip-aware hit testing and SDL coordinate conversion                    |
+| idle CPU or frozen hold-drag             | deadline processing before `SDL_WaitEventTimeout`                       |
+| UI work continues while hidden           | `SDL_GetWindowFlags`; skip redraws, keep media tick separate            |
+| image arrivals stall frames              | decode on worker; bound texture uploads per frame                       |
+| image/label mismatch after sorting       | stable source index, not display order                                  |
+| crash on next page append                | heap-allocate `.Single_Thread` arena so moves never shift pointers      |
+| sigsegv freeing arena on worker thread   | allocate and free cross-thread arenas with `runtime.default_context()`  |
+| close hangs after playback failure       | cancellation reaches I/O, decoder callbacks, and queue waits            |
+| arm64 worker exits or hangs on poll      | native arm64 run; check syscall wrapper (`ppoll` vs `poll`)             |
+| 4K capture still looks like 1080p        | downstream compositor and graphics plane, not only SDL buffer           |
+| Android ARM32 crash in Clay measure_text | softfp AAPCS vs Odin `is_hfa`; use softfp-patched Odin for armeabi-v7a  |
 | Android TV UI 2x large or stale frame    | `height / 1080` scale (not xhdpi 2.0); set `SurfaceView` `GONE` on stop |
 
 ## rules across all topics

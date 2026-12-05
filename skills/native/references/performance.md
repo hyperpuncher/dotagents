@@ -28,6 +28,7 @@ deadline rules:
 - never treat an already-passed wall-clock deadline as due on every frame (causes a 100% CPU spin).
 - stepped animations (like an 8-phase spinner) only need one frame per step, not display refresh rate.
 - when `SDL_GetWindowFlags` reports `HIDDEN`, `MINIMIZED`, or `OCCLUDED`, skip steady redraws until `WINDOW_EXPOSED`. keep media/audio feeding on its own timestamp separate from last-layout time so the loop does not spin.
+- avoid `time.sleep` polling loops in background workers (WebSocket, D-Bus/MPRIS, keep-alive). wait on `poll(2)` with the socket/bus fd (`CURLINFO_ACTIVESOCKET`, `sd_bus_get_fd`) plus a wake pipe or `eventfd` (set timeout to the next protocol deadline), or `sync.cond_wait` when disconnected.
 
 ## remove repeated work before caching
 
@@ -36,6 +37,8 @@ deadline rules:
 - cache fitted labels by content revision + width + scale.
 - in Clay text rendering, skip per-frame `fit_text` / `TTF_GetStringSize` calls when the text is not continued across lines and `command.boundingBox.width <= available` (Clay already measured it).
 - when capping per-frame worker texture uploads, count only actual uploads (not stale/dropped or non-image replies) and re-push the worker wake event if the queue still has items so remaining uploads do not stall behind `SDL_WaitEventTimeout`.
+- never serialize and write large app state/queues synchronously on the UI thread; snapshot into a `.Single_Thread` arena and flush on a coalescing background writer thread.
+- use portable `core:simd` (`#simd[8]f32` with `simd.floor(v * scale + 0.5)`) for audio PCM float-to-i16 loops, and compact streaming decoder input buffers lazily instead of shifting on every chunk.
 - for libmpv playback loops, prefer `mpv_observe_property` + `MPV_EVENT_PROPERTY_CHANGE` over polling `mpv_get_property` on every wait tick.
 - invalidate by explicit revision or dirty flag, not by item count (a reloaded list with the same length can have different order or items).
 - log structured, sanitized network requests and group by endpoint shape to catch retry loops or unnecessary polling. rotate/bound log files.

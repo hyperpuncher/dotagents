@@ -7,7 +7,7 @@ Clay emits corner radii, but `SDL_RenderTexture` does not clip corners and SDL's
 three tested approaches (pick one per need):
 
 - **alpha-fringe `SDL_RenderGeometry`:** solid inner ring near `r - 0.5`, transparent outer ring near `r + 0.5`. works for fills, borders, and textured images.
-- **subpixel coverage nine-grid mask (`spoti`):** compute exact subpixel coverage at final output size, cache by radius, draw with `SDL_RenderTexture9Grid`. avoids linear-minification artifacts of oversized masks.
+- **SDF nine-grid mask (`spoti`):** compute analytical SDF coverage (`clamp(r - sqrt(dx^2 + dy^2) + 0.5, 0, 1)`) at final output size, retain a small bounded cache (e.g. 32 masks, trimming only past the cap on DPI changes), and draw with `SDL_RenderTexture9Grid`. for cover corners on surfaces, add inner/outer squared-distance early-out and 4-way corner symmetry instead of brute-force SSAA loops.
 - **inverse corner mask:** fast for solid-background banners, not a general alpha clip over arbitrary content.
 
 common geometry bugs:
@@ -23,7 +23,7 @@ common geometry bugs:
 ## shadows and fades
 
 - **popup shadows:** avoid banding from stacked low-alpha rects. cache a rounded-distance alpha texture or reuse a wide-fringe rounded helper, placed outside layout and pointer-passthrough.
-- **gradients and fades:** Clay has no spatial gradient (`overlayColor` is a flat mix). for smooth dark fades without 8-bit banding, generate a smoothstep alpha ramp at the exact output height with an 8px-wide repeating Bayer dither, and tile horizontally at native pixel scale via `SDL_RenderTextureTiled`. never stretch or shrink a dither texture.
+- **gradients and fades:** Clay has no spatial gradient (`overlayColor` is a flat mix). for smooth dark fades without 8-bit banding, generate a smoothstep alpha ramp with an 8px-wide Bayer dither. use `SDL_RenderTextureTiled` only when texture height matches destination height (it tiles both axes); for variable-height fades (DPI-scaled strips or hero banners), draw via `SDL_RenderTexture` with `.LINEAR`.
 
 ## SVG icons
 
