@@ -20,7 +20,7 @@ separate daily tasks from setup, device deploys, and publishing:
 
 ### recommended build flags
 
-- **dev:** `-debug` (keeps Odin symbols for `perf` and backtraces), plus optional app debug defines (for example `-define:APP_DEBUG=true`).
+- **dev:** `-debug` (emits DWARF/PDB debug info, sets `ODIN_DEBUG = true`, and defaults to `-o:none`; plain `odin build` uses `-o:minimal` with no debug info), plus optional app debug defines (for example `-define:APP_DEBUG=true`).
 - **release:** `-o:speed -source-code-locations:filename -no-rpath -extra-linker-flags:"-s"`. keep runtime bounds/safety checks enabled; do not add `-no-bounds-check` without measured need.
 - **vet:** `-vet` minimum; prefer `-vet -vet-cast -vet-style -vet-semicolon -vet-tabs` (or `-vet -strict-style`) scoped to project packages with `-vet-packages:<list>`.
 

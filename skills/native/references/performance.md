@@ -4,7 +4,7 @@ remove unnecessary work first, then measure.
 
 ## profiling and measurement
 
-- build with `-debug` so Odin symbols resolve. on Linux with `perf_event_paranoid=2`, use `perf record --user-callchains -e cpu-clock:u -g`.
+- build with `-o:speed -debug` when profiling release code so Odin symbols and source lines resolve (`-debug` alone switches to `-o:none`). on Linux with `perf_event_paranoid=2`, use `perf record --user-callchains -e cpu-clock:u -g`.
 - time each stage separately: events, worker apply, layout/text, image decode, texture upload, draw, present/vsync, and media/network.
 - redraws per second is not a speed metric (25 input events/sec naturally triggers 25 redraws/sec), and present time often includes vsync wait.
 - keep window size, scale, build flags (`-o:speed`), cache warmth, and visible content identical across before/after comparisons.
