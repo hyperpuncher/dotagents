@@ -22,4 +22,4 @@
 
 ## tools
 
-prefer: `trash` (not `rm`), `bunx`, `bun -e` (over `python3 -c`), `uv`, `fd`, `rg`, `jq`, `duckdb`, `dua`
+prefer: `trash` (not `rm`), `bunx`, `uv`, `fd`, `rg`, `jq`, `duckdb`, `dua`
