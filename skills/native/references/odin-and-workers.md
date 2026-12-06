@@ -2,12 +2,14 @@
 
 ## use standard Odin first
 
-check installed `core:` and `vendor:` packages before writing helpers. prefer `core:encoding/endian` and native endian types (`u128be`), `core:math/bits.rotate_left32`, `core:slice` (`contains`, `linear_search`), `core:strings` (`partition`, `split_iterator`, `trim_prefix` for zero-alloc parsing), `sync.mutex_guard`, SDL3 combined modifier masks (`sdl.KMOD_CTRL`, `KMOD_SHIFT`, `KMOD_ALT`, `KMOD_GUI`), enum-indexed arrays, `defer`, `core:sync/chan`, and `core:container/queue`. avoid `#+feature using-stmt`; use explicit receiver prefixes.
+check installed `core:` and `vendor:` packages before writing helpers. prefer `core:encoding/endian` and native endian types (`u128be`), `core:math/bits.rotate_left32`, `core:slice` (`contains`, `linear_search`), `core:strings` (`partition`, `split_iterator`, `trim_prefix` for zero-alloc parsing), `sync.guard`, SDL3 combined modifier masks (`sdl.KMOD_CTRL`, `KMOD_SHIFT`, `KMOD_ALT`, `KMOD_GUI`), enum-indexed arrays, `defer`, `core:sync/chan`, and `core:container/queue`. avoid `#+feature using-stmt`; use explicit receiver prefixes.
 
 - use `or_return` only when callee and caller failure contracts match.
 - with `#shared_nil` error unions, verify the zero representation of every member so a zero enum value is never treated as success.
 - keep long-lived state separate from frame scratch. do not introduce an arena or `App` wrapper just for uniformity.
-- `core:os` `os.process_start` already searches `PATH` with `.EXEC` on POSIX (no need to reimplement `PATH` scanning), but is not thread-safe and must be serialized with a mutex when called from multiple threads.
+- `core:os` `os.process_start` already searches `PATH` (no need to reimplement `PATH` scanning), but is not thread-safe (alters handle inheritance) and must be serialized with a mutex across threads.
+- use `core:os` XDG builtins (`user_config_dir`, `user_state_dir`, `user_cache_dir`, `make_directory_all`) on Linux instead of `SDL_GetPrefPath` (which dumps everything into `$XDG_DATA_HOME`). separate user config from ephemeral UI/playback state and rebuildable caches, and isolate SDL-only Android paths in a `#+build linux:android` file so headless packages stay SDL-free.
+- use parametric `$T: typeid` helpers to deduplicate repeated JSON load/save wrappers. Odin does not index `::` constant arrays with runtime variables.
 
 ## strings, slices, and maps
 
@@ -24,7 +26,7 @@ Odin strings and slices are views. assigning them or inserting them as map keys 
 
 `core:mem/virtual` arenas fit page/response objects whose fields share one lifetime.
 
-**critical:** `virtual.arena_allocator(&owner.arena)` stores a pointer to `owner.arena`. prefer heap-allocating a `.Single_Thread` `^virtual.Arena` (`arena.flags = {.Single_Thread}`, Odin `dev-2026-11+`) so moving the owning struct never invalidates dynamic-array allocators and avoids per-alloc atomics.
+**critical:** `virtual.arena_allocator(&owner.arena)` stores a pointer to `owner.arena`. prefer heap-allocating a `.Single_Thread` `^virtual.Arena` (`arena.flags = {.Single_Thread}`) so moving the owning struct never invalidates dynamic-array allocators and avoids per-alloc atomics.
 
 - when an arena owner is allocated on one thread and destroyed on another (for example a background state writer), allocate and free it with `runtime.default_context()` so test tracking allocators never mismatch across threads.
 - clear moved-from ownership so only the destination destroys the arena.

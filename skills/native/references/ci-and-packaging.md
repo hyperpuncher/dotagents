@@ -12,12 +12,12 @@ keep build/test, package verification, and publication separate.
     4. installed package smoke test;
     5. permissioned visible/device check.
 - scope GitHub Actions permissions per job: build/PR checks must run without publish secrets. separate build and release concurrency groups so a new push never cancels a live release publish.
-- optimize measured CI cost: run independent packaging jobs in parallel with the test matrix, cache pinned toolchains/sysroots keyed by source pins + patches + arch, and never cache root-owned system dirs like `/var/cache/apt/archives`.
+- optimize measured CI cost: run independent packaging jobs in parallel with the test matrix, pin `release:` in `setup-odin` (keep `cache: false` default), cache custom toolchains/sysroots keyed by source pins + patches + arch, and never cache root-owned system dirs like `/var/cache/apt/archives`.
 
 ## platform packaging notes
 
 - **Linux / AUR / Debian:** validate shell scripts with `shellcheck`, `.desktop` files with `desktop-file-validate`, and workflows with `actionlint`. build AUR `PKGBUILD`s as a non-root user before tagging. for `.deb`, reuse `install.sh`, place licenses in `/usr/share/doc/<pkg>` (with `copyright`), set `umask 022` and `chmod 0755` on staging root and `DEBIAN`, validate Debian version syntax, build with `dpkg-deb --root-owner-group -Zxz`, and smoke-test `apt-get install -y --no-install-recommends ./pkg.deb` in CI. remember `actions/upload-artifact@v7` with `archive: false` uploads one file per step. keep real runtime deps (`xdg-utils`, font providers, UDisks2) even when ELF scanners omit them.
-- **Windows:** load MSVC + Windows SDK once, run shared scripts under Git Bash with `MSYS_NO_PATHCONV=1`, use relative paths under `build/` for native curl (not `/tmp`), select Windows `tar.exe` explicitly for ZIP bundles, and bundle dynamically loaded codecs (such as SDL_image WebP DLLs).
+- **Windows:** load MSVC + Windows SDK once, run shared scripts under Git Bash with `MSYS_NO_PATHCONV=1`, use relative paths under `build/` for native curl (not `/tmp`), select Windows `tar.exe` explicitly for ZIP bundles, and bundle dynamically loaded codecs alongside `SDL3_image.dll` (such as `libwebp`, `libavif`, `libpng`, `libtiff` DLLs).
 - **macOS:** choose either bundled dylibs or declared Homebrew dependencies consistently. distinguish missing dylibs from Gatekeeper rejections via terminal/crash logs.
 
 ## release and feed ordering

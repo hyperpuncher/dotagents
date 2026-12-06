@@ -32,8 +32,7 @@ deadline rules:
 
 ## remove repeated work before caching
 
-- virtualize long lists/tables in Clay and restrict hit testing and artwork retention to visible rows + overscan.
-- keep one rounded geometry model shared between height calculations and Clay declarations.
+- virtualize long lists/tables, share one rounded geometry model ([layout and input](layout-and-input.md)), and restrict hit testing and artwork retention to visible rows + overscan.
 - cache fitted labels by content revision + width + scale.
 - in Clay text rendering, skip per-frame `fit_text` / `TTF_GetStringSize` calls when the text is not continued across lines and `command.boundingBox.width <= available` (Clay already measured it).
 - when capping per-frame worker texture uploads, count only actual uploads (not stale/dropped or non-image replies) and re-push the worker wake event if the queue still has items so remaining uploads do not stall behind `SDL_WaitEventTimeout`.

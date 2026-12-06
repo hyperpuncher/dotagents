@@ -30,7 +30,6 @@ copying files exchanges locations, not contents:
 
 - `inode/directory` opens a folder; `org.freedesktop.FileManager1` handles `ShowFolders` and `ShowItems`. install matching `.desktop` and D-Bus service files (with a distinct service filename to avoid package collisions).
 - keep D-Bus I/O on a worker thread and wake the UI with owned requests. combine the bus FD and a stop FD in the worker wait.
-- **arm64 `poll` caveat:** check native arm64 behavior; in pinned Odin arm64, `linux.poll(fds, -1)` passed an invalid timespec to `ppoll`, whereas `linux.ppoll(fds, nil, nil)` worked cleanly.
 - compute free space via filesystem stats (`f_bavail * f_frsize` with overflow checks), not recursive scans. use udev/mount info + UDisks2 for desktop mount authorization.
 - read desktop font size (points unless suffixed `px`) and text scale from portal settings with bounded startup queries.
 

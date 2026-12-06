@@ -36,7 +36,7 @@ Clay's `textAlignment` aligns wrapped lines; use the parent's `childAlignment` t
 
 use one native layout object as the authority for size, ink bounds, baseline, fitting, hit testing, and selection ranges.
 
-- keep native font handles private behind a small C ABI when bindings do not match the pinned compiler.
+- keep native font handles private behind a small C ABI when bindings do not match the target headers.
 - map UTF-8 byte offsets <-> UTF-16 indices (Windows/macOS) without splitting surrogate pairs, then snap to grapheme boundaries.
 - premultiplied ARGB32 output requires `SDL_BLENDMODE_BLEND_PREMULTIPLIED`.
 - **monochrome vs color emoji:** render monochrome text (pure ASCII, or non-ASCII with all `R == G == B` pixels on first raster) once in white `(255, 255, 255)` and tint on the GPU via `SDL_SetTextureColorMod(r*a/255, g*a/255, b*a/255)` + `SDL_SetTextureAlphaMod(a)` under `SDL_BLENDMODE_BLEND_PREMULTIPLIED`. this avoids CPU re-rasterization and texture churn on hover, active highlights, and theme switches. bake foreground RGB only when colored pixels (emoji) are present.

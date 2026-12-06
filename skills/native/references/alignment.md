@@ -9,7 +9,7 @@ separate daily tasks from setup, device deploys, and publishing:
 - `default`: print `@just --list`. never launch a GUI, device action, or network command by default.
 - `fmt`: run `odinfmt` (and `shfmt` if the repo has shell scripts).
 - `check`: run `odin check` with `-vet` across every entry point and target (`-target:linux_arm32`, `-target:wasi_wasm32`, `-define:...` build variants), plus `shellcheck` / `desktop-file-validate` where applicable.
-- `test`: run local headless tests with no device or network access. use `-define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true`, serialize packages that share global Clay/SDL state with `-define:ODIN_TEST_THREADS=1`, and parallelize independent packages via `[parallel]` or background subshells.
+- `test`: run local headless tests with no device or network access. place test binaries under `build/` and follow [testing](testing.md) flags.
 - `build platform="linux" profile="dev"`: compile `dev` or `release` into `build/<platform>-<arch>/<profile>/`. no network or device access.
 - `dev`: run the local `dev` binary (or preview mode).
 - `bundle`: build `release` and create the distributable archive in `build/release/`.
@@ -22,8 +22,7 @@ separate daily tasks from setup, device deploys, and publishing:
 
 - **dev:** `-debug` (keeps Odin symbols for `perf` and backtraces), plus optional app debug defines (for example `-define:APP_DEBUG=true`).
 - **release:** `-o:speed -source-code-locations:filename -no-rpath -extra-linker-flags:"-s"`. keep runtime bounds/safety checks enabled; do not add `-no-bounds-check` without measured need.
-- **vet:** `-vet` minimum; prefer `-vet -vet-cast -vet-style -vet-semicolon -vet-tabs` (or `-vet -strict-style`) scoped to project packages with `-vet-packages=...`.
-- **test binaries:** place under `build/` (not `/tmp`) so relative `../assets` lookup works.
+- **vet:** `-vet` minimum; prefer `-vet -vet-cast -vet-style -vet-semicolon -vet-tabs` (or `-vet -strict-style`) scoped to project packages with `-vet-packages:<list>`.
 
 ### shell hygiene in `just`
 
@@ -51,9 +50,9 @@ pick the simplest text backend that meets the app's real requirements:
 
 ## target notes
 
-- **WASM (`stuff`):** compile `clay.h` with `clang --target=wasm32 -nostdlib -std=c99 -O3 -mbulk-memory` to `vendor/clay/wasm/clay.o`, build Odin with `-target:wasi_wasm32 -define:SDL3_WASM_LIB=sdl3 -define:SDL3_TTF_WASM_LIB=sdl3`, and keep platform code split from shared UI code.
+- **WASM (`stuff`):** compile `clay.h` with `clang -c -DCLAY_IMPLEMENTATION --target=wasm32 -nostdlib -std=c99 -O3 -mbulk-memory -o vendor/clay/wasm/clay.o`, build Odin with `-target:wasi_wasm32 -define:SDL3_WASM_LIB=sdl3 -define:SDL3_TTF_WASM_LIB=sdl3`, and keep platform code split from shared UI code.
 - **Linux ARM64 cross-builds (`slate`, `xenon`, `leantube`):** use a shared sysroot (`~/.cache/arm64-sysroot`), build Odin with `-target:linux_arm64 -use-single-module -build-mode:obj`, and link with `clang --target=aarch64-unknown-linux-gnu -fuse-ld=lld --sysroot=...`.
-- **Android (upcoming for `leantube` and `xenon`):** keep main-loop and lifecycle boundaries clean so SDL3 Android callbacks (`SDL_MAIN_USE_CALLBACKS`) and surface pause/resume can plug in without rewriting UI code. add concrete Android rules only after the first working build is verified.
+- **Android (`leantube`, `xenon`):** build with `-subtarget:android` (API 29+) for `arm64-v8a` and `armeabi-v7a` (softfp-patched Odin for `armeabi-v7a`), export `SDL_main` behind an `SDLActivity` subclass, and isolate Android-only code in `#+build linux:android` files. see [tv and media](tv-and-media.md).
 
 ## reference implementations in local repos
 
