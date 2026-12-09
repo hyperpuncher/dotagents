@@ -6,6 +6,9 @@
 # link AGENTS.md into pi
 just agents
 
+# link prompts into pi (~/.pi/agent/prompts/)
+just prompts
+
 # link a skill globally (~/.agents/skills/<skill>)
 just link brave-search
 
