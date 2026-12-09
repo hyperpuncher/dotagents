@@ -8,8 +8,9 @@
 
 - for documentation research, search `~/docs/` before `node_modules` or `dist`; read relevant files in full when small, and filter large files before pulling them into context. check installed source when the exact dependency version matters
 - clone local checkouts into `~/docs/` with `git clone --depth=1 --single-branch --no-tags`
+- all my projects are in `~/projects/`
 - use `/tmp` for temporary files
-- do not commit, push, tag, or publish unless explicitly asked; use conventional commits (`feat|fix|refactor|build|ci|chore|docs|style|perf|test`)
+- do not commit, push, tag, or publish unless explicitly asked; use conventional commits (`feat|fix|refactor|build|ci|chore|docs|perf|test`)
 - use the package manager from `package.json` or lockfiles (default `bun`) and the project's task commands for formatting, checks, tests, and builds
 - do not create plan, findings, or status documents unless asked
 
