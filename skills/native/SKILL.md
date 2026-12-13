@@ -60,10 +60,13 @@ resolve paths relative to this skill directory. read only the relevant reference
 | Android TV UI 2x large or stale frame     | `height / 1080` scale (not xhdpi 2.0); set `SurfaceView` `GONE` on stop |
 | long Clay text pushes badges off-row      | `SizingGrow()` + `wrapMode = .None` won't shrink; use `SizingFixed(w)`  |
 | config/cache dumped into `~/.local/share` | use `core:os` `user_config_dir`/`user_state_dir`/`user_cache_dir`       |
+| button fires on press or squishes wrong target | track `press_point: Maybe(sdl.FPoint)`; fire on mouse-up over same box |
+| macOS Dock shows flat PNG over bundle icon | skip `SDL_SetWindowIcon` in `.app` (Cocoa overrides Dock icon)        |
+| macOS LaunchServices `-10825` on launch   | match `-minimum-os-version` + `-mmacosx-version-min` to `Info.plist` |
 
 ## rules across all topics
 
 - keep SDL window, renderer, and texture calls on the renderer thread. workers own network, I/O, and decoding.
 - Clay borrows text and payloads. keep backing data alive through command consumption.
 - never log credentials, signed URLs, or full private requests.
-- ask before running visible desktop/TV actions or changing system firmware, services, or remote bindings.
+- ask before changing system firmware, services, or remote bindings.

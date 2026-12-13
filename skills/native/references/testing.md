@@ -16,7 +16,7 @@ choose the cheapest real test that proves the claim:
 
 - use `@(test)` with `core:testing` and `-define:ODIN_TEST_FAIL_ON_BAD_MEMORY=true`. investigate every leak/bad-free warning.
 - serialize packages that touch process-global Clay or SDL state with `-define:ODIN_TEST_THREADS=1`.
-- parallelize independent test suites (either `[parallel]` in `justfile` like `leantube`, or background per-package `odin test` subshells writing to `build/test-<pkg>.log` like `spoti`).
+- parallelize independent test suites (either `[parallel]` in `justfile` like `leantube`, or background per-package `odin test` subshells writing to `build/test-<pkg>.log` like `spoti`). gate OS-only test packages (where all tests use `#+build <os>`) to that OS, since `odin test` fails when a package has zero `@(test)` procs on the current target.
 - place test binaries under `build/` so relative `../assets` paths resolve.
 - keep benchmarks out of the default `just test` path (gate behind `-define:..._BENCH=true` + `-define:ODIN_TEST_NAMES=...`).
 - inject network/external calls as defaulted procedure parameters (`fetch: type_of(api.fetch) = api.fetch`) so tests cover retry and failure policy without a live server.
@@ -28,4 +28,5 @@ choose the cheapest real test that proves the claim:
 - record physical buffer size separately from logical layout and panel resolution.
 - follow local-first order: `just fmt` -> `just check` -> `just test` -> headless UI/smoke -> target build -> short device check.
 - expose launch parameters for direct media open/seek/state reporting so device tests do not drive remote menus manually.
-- ask permission before running visible desktop/TV tests, and verify processes and native media pipelines are gone on close.
+- prefer testing real state transitions, cancellation, and regression edge cases over weak UI element-existence checks.
+- verify processes and native media pipelines are gone on close.

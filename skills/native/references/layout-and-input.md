@@ -60,9 +60,10 @@ use the exact same rounded gaps, padding, and heights in height calculations and
 - avoid formatting ID strings every frame; use compound IDs or stable integer keys.
 - in Clay's Odin binding, `clay.ID(label, index)` calls `_HashString` with `index` as seed (leaving `offset = 0`; only `ID_LOCAL` and `GetElementIdWithIndex` set `offset`). do not decode row indices from `offset`.
 - convert pointer coordinates with SDL and intersect hit bounds with the visible clip rect so offscreen rows cannot catch clicks.
-- stop overlay/menu clicks from falling through to underlying cards. set decorative overlays and fades to pointer passthrough.
-- constrain context menus to the viewport without breaking their anchor logic.
-- floating menus with default pointer capture clear `clay.PointerOver` on the row underneath; store the target `clay.ElementId` (and stable URI/identity) on the menu to keep the clicked row highlighted while open.
+- split mouse down from mouse up: handle direct manipulation (scrollbars, sliders, resize handles, text caret/selection, drag-arm) and outside-popup dismissal on `MOUSE_BUTTON_DOWN` (consuming the press so controls behind popups do not fire). activate buttons, cards, links, chips, toggles, and menu items on `MOUSE_BUTTON_UP` only when press and release land inside the same box.
+- store `press_point: Maybe(sdl.FPoint)`, test both press and release against one `clay.GetElementData` lookup per target, and hoist scroll-clip checks out of visible item loops. scope press-down animations to `press_point` so dragging off one button onto another does not squish the second button.
+- clear `press_point` on wheel scroll, non-left button down, `Escape`, display scale/density change, and window focus-loss/hide/minimize/resize events; clear at end of frame only when `.LEFT not_in frame.buttons` so same-frame `DOWN+UP+DOWN` stays intact. SDL3 auto-captures the mouse while a button is held (no manual `SDL_CaptureMouse` needed).
+- set decorative overlays and fades to pointer passthrough, constrain context menus to the viewport, and store the target `clay.ElementId` (plus stable identity) on floating menus to keep the right-clicked row highlighted while open.
 
 ## renderer clip stack
 

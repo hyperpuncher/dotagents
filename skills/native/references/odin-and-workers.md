@@ -8,8 +8,9 @@ check installed `core:` and `vendor:` packages before writing helpers. prefer `c
 - with `#shared_nil` error unions, verify the zero representation of every member so a zero enum value is never treated as success.
 - keep long-lived state separate from frame scratch. do not introduce an arena or `App` wrapper just for uniformity.
 - `core:os` `os.process_start` already searches `PATH` (no need to reimplement `PATH` scanning), but is not thread-safe (alters handle inheritance) and must be serialized with a mutex across threads.
-- use `core:os` XDG builtins (`user_config_dir`, `user_state_dir`, `user_cache_dir`, `make_directory_all`) on Linux instead of `SDL_GetPrefPath` (which dumps everything into `$XDG_DATA_HOME`). separate user config from ephemeral UI/playback state and rebuildable caches, and isolate SDL-only Android paths in a `#+build linux:android` file so headless packages stay SDL-free.
-- use parametric `$T: typeid` helpers to deduplicate repeated JSON load/save wrappers. Odin does not index `::` constant arrays with runtime variables.
+- prefer `core:os` builtins (`user_config_dir`, `user_state_dir`, `user_cache_dir`, `get_pid`, `split_path`, `write_entire_file`, `make_directory_all`) over `core:sys/posix` or `SDL_GetPrefPath`. separate user config from ephemeral state and rebuildable caches, and isolate SDL-only Android paths in `#+build linux:android`.
+- on Odin `dev-2026-12`, `os.make_directory_all` can still return `.Exist` for an existing directory; fall back to `os.is_dir(dir)` instead of ignoring `.Exist` blindly. for secret files, open temp files with `os.open(tmp, {.Write, .Create, .Excl}, {.Read_User, .Write_User})` + `os.chmod` + atomic `os.rename` (avoid `os.create_temp_file`, which uses `0666`) and zero secret buffers with `crypto.zero_explicit`.
+- prefer `Maybe(T)` over paired `active: bool` + `value: T` fields to prevent state drift, use `unreachable()` after exhaustive returning `switch` blocks, and use parametric `$T: typeid` helpers for JSON load/save wrappers. Odin does not index `::` constant arrays with runtime variables.
 
 ## strings, slices, and maps
 
