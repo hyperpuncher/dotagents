@@ -26,7 +26,7 @@ separate daily tasks from setup, device deploys, and publishing:
 
 ### shell hygiene and builtins in `just`
 
-- set `set shell := ["bash", "-euo", "pipefail", "-c"]`, `set script-interpreter := ["bash", "-euo", "pipefail"]` (when using `[script]`), and `set lazy` (so unused top-level backticks like `jq` do not run on every invocation). add `set windows-shell := ["bash", "-euc"]` + `export MSYS_NO_PATHCONV := "1"` for Windows Git Bash repos.
+- set `set shell := ["bash", "-euo", "pipefail", "-c"]` and `set script-interpreter := ["bash", "-euo", "pipefail"]` (when using `[script]`). add `set windows-shell := ["bash", "-euc"]` + `export MSYS_NO_PATHCONV := "1"` for Windows Git Bash repos. keep `justfile` features compatible with `just 1.45.0` (shipped by `ubuntu-26.04`, so avoid 1.47+ `set lazy`).
 - use `just` builtins over shell commands: `os()`, `arch()`, `error(...)`, `env(key, default)` (not deprecated `env_var*`), and `cache_directory()`.
 - validate recipe arguments with `[arg('profile', pattern='dev|release')]` instead of bash `case ... *) exit 2` blocks.
 - use `[script]` recipes instead of repeated `#!/usr/bin/env bash` + `set -euo pipefail` headers when shell variables or loops must persist across lines.
