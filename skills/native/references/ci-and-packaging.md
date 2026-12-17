@@ -27,4 +27,4 @@ keep build/test, package verification, and publication separate.
 2. create a draft release and upload verified assets first.
 3. read uploaded asset names, sizes, and SHA256 digests from the GitHub API/CLI (hashes must match the **uploaded** asset, not a local rebuild).
 4. generate any release feed using final version-tag URLs and upload it before publishing the release.
-5. publish the release, then update external channels (AUR/Homebrew) in a retryable workflow that accepts an existing tag without retagging.
+5. publish the release, then update external channels via `hyperpuncher/actions` reusable workflows (`publish-aur.yml@v1`, `publish-homebrew.yml@v1`, `publish-winget.yml@v1`) and `hyperpuncher/actions/release-notes@v1` (plus `aur-check.yml@v1` for Arch container verification). use `@VERSION@`, `@RELEASE_DATE@`, and `@SHA256_*@` placeholders in templates.

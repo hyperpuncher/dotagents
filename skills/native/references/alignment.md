@@ -10,7 +10,7 @@ separate daily tasks from setup, device deploys, and publishing:
 - `fmt`: run `odinfmt` (and `shfmt` if the repo has shell scripts).
 - `check`: run `odin check` with `-vet` across every entry point and target (`-target:linux_arm32`, `-target:wasi_wasm32`, `-define:...` build variants), plus `shellcheck` / `desktop-file-validate` where applicable.
 - `test`: run local headless tests with no device or network access. place test binaries under `build/` and follow [testing](testing.md) flags.
-- `build platform="linux" profile="dev"`: compile `dev` or `release` into `build/<platform>-<arch>/<profile>/`. no network or device access.
+- `build profile="dev"` (single-target repos) or `build platform="linux" profile="dev"` (multi-target repos): compile `dev` or `release` with `[arg('profile', pattern='dev|release')]`. no network or device access.
 - `dev`: run the local `dev` binary (or preview mode).
 - `bundle`: build `release` and create the distributable archive in `build/release/`.
 - `check-packaging`: validate shell scripts, `PKGBUILD`s, and `.desktop` files locally.
@@ -24,12 +24,15 @@ separate daily tasks from setup, device deploys, and publishing:
 - **release:** `-o:speed -source-code-locations:filename -no-rpath -extra-linker-flags:"-s"`. keep runtime bounds/safety checks enabled; do not add `-no-bounds-check` without measured need.
 - **vet:** `-vet` minimum; prefer `-vet -vet-cast -vet-style -vet-semicolon -vet-tabs` (or `-vet -strict-style`) scoped to project packages with `-vet-packages:<list>`.
 
-### shell hygiene in `just`
+### shell hygiene and builtins in `just`
 
-- set `set shell := ["bash", "-euo", "pipefail", "-c"]` on POSIX, and `set windows-shell := ["bash", "-euc"]` + `export MSYS_NO_PATHCONV := "1"` for Windows Git Bash repos.
+- set `set shell := ["bash", "-euo", "pipefail", "-c"]`, `set script-interpreter := ["bash", "-euo", "pipefail"]` (when using `[script]`), and `set lazy` (so unused top-level backticks like `jq` do not run on every invocation). add `set windows-shell := ["bash", "-euc"]` + `export MSYS_NO_PATHCONV := "1"` for Windows Git Bash repos.
+- use `just` builtins over shell commands: `os()`, `arch()`, `error(...)`, `env(key, default)` (not deprecated `env_var*`), and `cache_directory()`.
+- validate recipe arguments with `[arg('profile', pattern='dev|release')]` instead of bash `case ... *) exit 2` blocks.
+- use `[script]` recipes instead of repeated `#!/usr/bin/env bash` + `set -euo pipefail` headers when shell variables or loops must persist across lines.
+- use `[group('...')]` on large justfiles to organize `just --list`, and `[parallel]` on independent test suites.
 - express prerequisites as recipe dependencies, not nested `just` calls.
 - quote variables with `{{quote(var)}}`.
-- use `#!/usr/bin/env bash` script recipes whenever shell variables or loops must persist across lines.
 - use Odin OS/arch file suffixes (`_linux.odin`, `_darwin.odin`, `_windows.odin`, `_linux_arm32.odin`) instead of extra `#config` mode flags.
 
 ## Clay vendoring
