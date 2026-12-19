@@ -3,6 +3,7 @@
 - use lowercase wherever possible, except when exact casing matters
 - no em-dashes
 - write replies and technical documentation about 80% of the way to ASD-STE100 Simplified Technical English
+- never use tables for benchmarks, before/after results, or numeric comparisons; always output charts/graphs (via `render_html` when available, and as graphs in READMEs) using linear scales by default
 
 ## workflow
 
