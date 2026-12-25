@@ -11,7 +11,6 @@
 - `bundle`: build `release` and create the archive in `build/release/`.
 - `check-packaging`: validate shell scripts, `PKGBUILD`s, and `.desktop` files locally.
 - `install platform profile="dev" device=""`: install an existing artifact to a device without rebuilding or launching.
-- `clay`: explicit task to rebuild vendored `clay.a` when `clay.h` changes; ordinary `build`/`check`/`test` reuse the committed archive.
 - `setup`: explicit pinned toolchain/dependency provisioning.
 
 ### build flags and `just` hygiene
@@ -25,9 +24,8 @@
 
 ## Clay vendoring
 
-- pin one `vendor/clay/clay.h` and matching `vendor/clay/clay.odin`.
-- archive paths: `vendor/clay/linux/clay.a`, `linux-arm64/clay.a`, `macos/clay.a`, `macos-arm64/clay.a`, `windows/clay.lib`, `wasm/clay.o`.
-- on x86_64 Linux, compile `clay.a` with `-march=x86-64 -mtune=generic -fPIC -O3` for portability.
+- vendor pure Odin `clay-odin` (`types.odin`, `arena.odin`, `hash.odin`, `text.odin`, `layout.odin`, `transitions.odin`, `debug.odin`, `clay.odin`, and `LICENSE`) directly in `vendor/clay/`.
+- no `clay.h`, no C compiler step, and no per-arch `.a`/`.lib`/`.o` archives.
 
 ## text backend choice
 
@@ -39,9 +37,9 @@
 
 ## target build notes
 
-- **WASM (`stuff`, `qr`, `yoink`):** compile `clay.h` with `clang -c -DCLAY_IMPLEMENTATION --target=wasm32 -nostdlib -std=c99 -O3 -mbulk-memory -o vendor/clay/wasm/clay.o`; build Odin with `-target:wasi_wasm32 -define:SDL3_WASM_LIB=sdl3 -define:SDL3_TTF_WASM_LIB=sdl3`. on `dev-2026-12a+`, `core:math` and `base:runtime` float math are pure Odin on WASM/freestanding (no JS `odin_env` math imports).
+- **WASM (`stuff`, `qr`, `yoink`):** build Odin with `-target:wasi_wasm32 -define:SDL3_WASM_LIB=sdl3 -define:SDL3_TTF_WASM_LIB=sdl3`. on `dev-2026-12a+`, `core:math` and `base:runtime` float math are pure Odin on WASM/freestanding (no JS `odin_env` math imports).
 - **Linux ARM64 (`slate`, `xenon`, `leantube`):** use `~/.cache/arm64-sysroot`, compile Odin with `-target:linux_arm64 -use-single-module -build-mode:obj`, link with `clang --target=aarch64-unknown-linux-gnu -fuse-ld=lld --sysroot=...`.
-- **Android (`leantube`, `xenon`):** `-subtarget:android` (API 29+) for `arm64-v8a` and `armeabi-v7a` (softfp-patched Odin for `armeabi-v7a`; AAPCS vs Odin `is_hfa` breaks Clay `measure_text` otherwise), export `SDL_main` behind an `SDLActivity` subclass, isolate in `#+build linux:android`.
+- **Android (`leantube`, `xenon`):** `-subtarget:android` (API 29+) for `arm64-v8a` and `armeabi-v7a` (softfp-patched Odin for `armeabi-v7a`; AAPCS vs Odin `is_hfa` breaks SDL C calls otherwise), export `SDL_main` behind an `SDLActivity` subclass, isolate in `#+build linux:android`.
 
 ## repo map
 
