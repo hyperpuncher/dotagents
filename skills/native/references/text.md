@@ -29,7 +29,7 @@ Clay's `textAlignment` aligns wrapped lines; use the parent's `childAlignment` t
 - `TTF_AddFallbackFont` appends without deduplicating. attach each primary/fallback pair once, at matching size/style, and clear bookkeeping when destroying fonts.
 - `TTF_Text` already owns its string bytes; avoid mirroring a second owned string.
 - for text editing, set `TTF_SetTextWrapWhitespaceVisible(text, true)` in both measurement and drawing so trailing spaces move the caret.
-- for fitting: use `TTF_MeasureString` (returns bytes; snap to grapheme boundaries), measure the ellipsis too, handle widths narrower than the ellipsis, and clearly report whether the result is borrowed or allocated. for multi-line clamping, use `TTF_GetTextSubStringForLine`.
+- for fitting: use `TTF_MeasureString` (returns bytes; snap to grapheme boundaries), measure the ellipsis too, handle widths narrower than the ellipsis, and clearly report whether the result is borrowed or allocated. for multi-line clamping in fixed-height Clay boxes, read `text.num_lines` and `TTF_GetTextSubStringForLine`, emit explicit `\n` line breaks, and pass `wrapMode = .Newlines` to Clay so Clay's word wrapper never disagrees with `SDL_ttf`'s line count.
 - for middle ellipsis on filenames, snap both cuts to grapheme boundaries and preserve the file extension when it fits.
 
 ## native platform text (`Pango/Cairo`, `CoreText`, `DirectWrite`)

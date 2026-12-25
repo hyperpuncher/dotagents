@@ -25,7 +25,7 @@ Clay allocates a fixed 100-entry scroll/clip container table. raising `SetMaxEle
 
 - clip at the grid, table, or panel boundary, not on every label.
 - fit text to its actual width instead of clipping every caption.
-- `clay.SizingGrow()` around non-wrapping text (`wrapMode = .None`) inherits the text's minimum width, and `clip = {horizontal = true}` on the row skips child compression (while clipping every row's text wrapper burns the 100-clip table). compute exact `SizingFixed(remaining_w)` from the row width minus sibling widths instead.
+- `clay.SizingGrow()` around non-wrapping text (`wrapMode = .None`) inherits the text's minimum width, and `clip = {horizontal = true}` on the row skips child compression (while clipping every row's text wrapper burns the 100-clip table). compute exact `SizingFixed(remaining_w)` from the row width minus sibling widths instead. avoid inserting an empty `SizingGrow` spacer between two items in a container with `childGap` (Clay adds `(children - 1) * childGap`, doubling the gap); make the primary item `SizingGrow` instead.
 - if a custom Clay SDL renderer omits `Border` commands, build focus rings with a `2px` outer rounded container (`padding = PaddingAll(2)`).
 - for content-fit floating menus, measure across all items (not only the visible scroll window) and cache the clamped width per open/scale so scrolling never jitters width or re-measures text per frame.
 - omit offscreen rows from layout; keep nested clips minimal.
@@ -47,11 +47,11 @@ use the exact same rounded gaps, padding, and heights in height calculations and
 ## scrolling and navigation
 
 - prefer Clay's polymorphic `clay.UI(clay.ID(...))` over `clay.UI_WithId`, and `clay.SizingGrow()` / `clay.SizingFit()` (default `{}`). use `sdl.GetWindowPixelDensity` for scale and `sdl.PointInRectFloat` for box hit tests.
-- round `clip.childOffset` to whole pixels (`{math.round(offset.x), math.round(offset.y)}`) while keeping Clay's internal `scrollPosition` fractional for smooth easing, so stacked text lines never jitter by 1px.
+- round `clip.childOffset` to whole pixels (`{math.round(offset.x), math.round(offset.y)}`) while keeping Clay's internal `scrollPosition` fractional for smooth easing, so stacked text lines never jitter by 1px. call `clay.GetScrollOffset()` (or a wrapper around it) inside the `clay.UI(id)(config)` argument, never before `clay.UI(id)`, because it reads the currently open element on Clay's stack.
 - never call scroll updates without a matching layout pass; Clay can discard saved scroll state.
 - pick one owner for scroll offsets: Clay scrolling or app-managed smooth scrolling. never let both integrate the same wheel event.
 - smooth scroll, hold-drag, and inertia need frames without new input; step them before the idle wait.
-- reveal a selected item only when selection or content changes, not every frame.
+- reveal a selected item only when selection or content changes, not every frame. for interruptible smooth scroll reveals, evaluate target bounds against the current scroll position (not the previous animation target) so reversing direction mid-transition stops or turns around immediately.
 - clear mouse hover when switching to keyboard/remote navigation.
 - restore selection by stable identity after reloads or sorts, not by old row index.
 
