@@ -33,7 +33,7 @@ transport -> container reader -> encoded packet framing -> hardware decoder -> p
 ## webOS specifics (LG ARM32)
 
 - LG TVs can have an aarch64 kernel with ARM32 softfp userspace; inspect ELF ABI/interpreter, not just `uname -m`.
-- attach LG shell roles to SDL's custom roleless Wayland surface rather than replacing SDL's window backend. call `wl_proxy_marshal`, `wl_proxy_marshal_constructor`, and `wl_proxy_marshal_constructor_versioned` directly from Odin via `system:wayland-client` (`proc "contextless"` wrappers + `#c_vararg`) instead of C `bridge.c`/`foreign.c` shims; only run `wayland-scanner private-code` for the protocol `wl_interface` descriptors and bind `wl_compositor` / `wl_webos_foreign` on the single shared `wl_registry`.
+- attach LG shell roles to SDL's custom roleless Wayland surface rather than replacing SDL's window backend. call `wl_proxy_marshal`, `wl_proxy_marshal_constructor`, and `wl_proxy_marshal_constructor_versioned` directly from Odin via `system:wayland-client` (`proc "contextless"` wrappers + `#c_vararg`) instead of C `bridge.c`/`foreign.c` shims; declare the protocol `WL_Message`/`WL_Interface` descriptors in pure Odin (no `wayland-scanner` or C compile step) and bind `wl_compositor` / `wl_webos_foreign` on the single shared `wl_registry`.
 - select compatibility paths by runtime capability (optional ACB vs `webos_foreign`, seat v1 on older compositors, avoid high-DPI `wl_surface.set_buffer_scale` where webOS 3.5 rejects it).
 - use plain millisecond strings for native `Seek` on webOS 3.x+ (`strtoll` parser rejects JSON payloads), and coalesce rapid seeks to one latest pending target.
 - keep C++ Starfish adapters thin (type conversion and forwarding only); keep all playback logic in Odin.
