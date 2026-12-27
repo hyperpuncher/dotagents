@@ -12,7 +12,7 @@ resolve paths relative to this skill directory. read only the relevant reference
 | topic                                                                  | reference                                          |
 | ---------------------------------------------------------------------- | -------------------------------------------------- |
 | project layout, `justfile` contract, text-backend choice, repo map     | [alignment](references/alignment.md)               |
-| Odin arenas, worker pools, C/curl boundaries, `dev-2026-12a+` stdlib   | [odin and workers](references/odin-and-workers.md) |
+| Odin arenas, worker pools, C/curl boundaries, stdlib gotchas           | [odin and workers](references/odin-and-workers.md) |
 | Clay lifecycle, 100-clip limit, virtualization, scrolling, hit testing | [layout and input](references/layout-and-input.md) |
 | rounded shapes, masks, fades, SVG icons, artwork decode/upload         | [rendering](references/rendering.md)               |
 | `SDL_ttf`, native text (Pango/CoreText/DWrite), `stb_truetype`         | [text](references/text.md)                         |

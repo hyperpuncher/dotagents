@@ -19,7 +19,7 @@ transport -> container reader -> encoded packet framing -> hardware decoder -> p
 
 - reuse one curl handle per worker (see [odin and workers](odin-and-workers.md)) with strict TLS verification, timeouts, cancellation, and size bounds.
 - validate HTTP `206` status and `Content-Range`, not only byte count. discard partial buffers before bounded retries; never retry cancellation.
-- distro `libcurl` builds (e.g. Ubuntu/Debian `libcurl4t64`) may lack HTTP/3 so `curl_easy_setopt(.HTTP_VERSION, HTTP_VERSION_3)` returns `CURLE_UNSUPPORTED_PROTOCOL`; fall back to `HTTP_VERSION_1_1` when not in strict H3 mode. after selected HTTP/3 transport failures, retry once on a fresh TCP connection and keep that track on TCP. cache resolved 302 redirect edges across chunks until TTL expiry or error (falling back to the origin URL on stale-edge errors), and buffer bounded ranges in memory so sockets close promptly after each range. never log full signed media URLs.
+- use bounded TCP byte ranges over `libcurl` (avoid HTTP/3 / `nghttp3` / `ngtcp2` complexity). cache resolved 302 redirect edges across chunks until TTL expiry or error (falling back to the origin URL on stale-edge errors), and buffer bounded ranges in memory so sockets close promptly after each range. never log full signed media URLs.
 - prefer FFmpeg bitstream filters/raw muxers for H.264/HEVC/AV1/AAC framing instead of hand-written container code.
 - verify partial FFmpeg struct bindings with runtime version checks and real target ABI layout probes.
 
@@ -33,7 +33,7 @@ transport -> container reader -> encoded packet framing -> hardware decoder -> p
 ## webOS specifics (LG ARM32)
 
 - LG TVs can have an aarch64 kernel with ARM32 softfp userspace; inspect ELF ABI/interpreter, not just `uname -m`.
-- attach LG shell roles to SDL's custom roleless Wayland surface rather than replacing SDL's window backend.
+- attach LG shell roles to SDL's custom roleless Wayland surface rather than replacing SDL's window backend. call `wl_proxy_marshal`, `wl_proxy_marshal_constructor`, and `wl_proxy_marshal_constructor_versioned` directly from Odin via `system:wayland-client` (`proc "contextless"` wrappers + `#c_vararg`) instead of C `bridge.c`/`foreign.c` shims; only run `wayland-scanner private-code` for the protocol `wl_interface` descriptors and bind `wl_compositor` / `wl_webos_foreign` on the single shared `wl_registry`.
 - select compatibility paths by runtime capability (optional ACB vs `webos_foreign`, seat v1 on older compositors, avoid high-DPI `wl_surface.set_buffer_scale` where webOS 3.5 rejects it).
 - use plain millisecond strings for native `Seek` on webOS 3.x+ (`strtoll` parser rejects JSON payloads), and coalesce rapid seeks to one latest pending target.
 - keep C++ Starfish adapters thin (type conversion and forwarding only); keep all playback logic in Odin.
@@ -44,9 +44,9 @@ transport -> container reader -> encoded packet framing -> hardware decoder -> p
 
 - cross-compile ARM64 against the synced target sysroot (see [alignment](alignment.md)).
 - for desktop/Odroid playback, use `libmpv` (and attach separate audio streams via `audio-files` when needed; remember `audio-files` is a colon-separated path list, so escape scheme colons as `\\:`).
-- FFmpeg's `http` protocol has no `http_chunk_size` option, so `libmpv` opens unbounded HTTP/1.1 GETs that CDNs like YouTube throttle after ~10 MiB. register a custom read-only protocol with `mpv_stream_cb_add_ro` (`read_fn`, `seek_fn`, `size_fn`, `cancel_fn`, `close_fn`) backed by bounded curl byte ranges (HTTP/3 with TCP retry) instead of passing raw CDN URLs to `mpv`.
+- FFmpeg's `http` protocol has no `http_chunk_size` option, so `libmpv` opens unbounded HTTP/1.1 GETs that CDNs like YouTube throttle after ~10 MiB. register a custom read-only protocol with `mpv_stream_cb_add_ro` (`read_fn`, `seek_fn`, `size_fn`, `cancel_fn`, `close_fn`) backed by bounded curl TCP byte ranges instead of passing raw CDN URLs to `mpv`.
 - on desktop Wayland, prefer single-window embedded playback via `vo=libmpv` + `mpv_render_context_create` (`MPV_RENDER_API_TYPE_OPENGL`, `SDL_GL_GetProcAddress`, and `MPV_RENDER_PARAM_WL_DISPLAY` for zero-copy VAAPI/DMA-BUF) over spawning a second mpv window. wake `SDL_WaitEventTimeout` from `mpv_set_wakeup_callback` and `mpv_render_context_set_update_callback`, call `SDL_FlushRenderer` before and after `mpv_render_context_render` (it invalidates SDL3 GLES2 cached state), draw Clay directly over FBO `0` without clearing, present with VSync, call `mpv_render_context_report_swap`, and free `mpv_render_context` before `mpv_terminate_destroy`.
-- keep remote/input handling (evdev, CEC in `slate`) decoupled from UI layout so the same 10-foot navigation works on Linux, webOS, and Android. in evdev, carry `ev.value == 2` (auto-repeat) separately from `ev.value == 1` (press) so pause/play/stop/OSD toggles ignore repeats while seek and speed keys still repeat.
+- keep remote/input handling (evdev, CEC in `slate`) decoupled from UI layout so the same 10-foot navigation works on Linux, webOS, and Android. in evdev, carry `ev.value == 2` (auto-repeat) separately from `ev.value == 1` (press) so pause/play/stop/OSD toggles ignore repeats while seek and speed keys still repeat, and map `KEY_SELECT` (353) and `BTN_LEFT` (272) alongside `KEY_ENTER`/`KEY_KPENTER`/`KEY_OK` (USB airmouse remotes switch OK to `BTN_LEFT` in cursor mode while Back sends `BTN_RIGHT`).
 - for KMS/DRM refresh-rate switching on TVs, keep 60 Hz for 30/60 fps SDR (skip unnecessary probes and mode switches), and hold AV briefly (~4.5 s) after an actual modeset so HDMI re-sync does not eat opening audio/video.
 - if HDMI falls back to `1024x768` with 0-byte EDID and CEC `PA: f.f.f.f` on TV/AVR power-on (and `dw_hdmi_top_irq` stays frozen during a DRM master probe), add an `"unwedge"` pinctrl state (`GPIOH_0` `output-low` on Meson G12A/G12B) so `dw_hdmi_i2c_unwedge()` can pulse SDA and recover the DDC I2C master.
 

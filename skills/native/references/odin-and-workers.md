@@ -15,9 +15,10 @@
 - for `core:thread.Pool`: `pool_join` does not free application payloads. allow canceled tasks to run cleanup and track completion counts before freeing job arenas. keep each job owner at a stable address until all child tasks finish, pop and free `pool_pop_done` regularly, prioritize visible roots over subdividing one large tree, and use job-owned virtual arenas when large temporary maps would otherwise leave system heap RSS resident after free.
 - for fast Linux directory scans, use `linux.getdents` + `fstatat` instead of allocating full absolute `File_Info` structs.
 
-## C, curl, and `dev-2026-12a+` stdlib
+## C, curl, and stdlib gotchas
 
 - `curl_global_init` / `curl_global_cleanup` are not thread-safe; guard with `sync.once_do` or a mutex-protected refcount. reuse one thread-confined easy handle per worker (including seek streams) to skip TCP+TLS handshakes, and set `CURLOPT_ACCEPT_ENCODING` to `""` on non-ranged requests for automatic `zstd`/`br`/`gzip`.
-- **local HTTP servers:** use `core:http/server` (async HTTP/1.1 on `core:nbio`, automatic Linux epoll fallback when `io_uring` is unavailable) for localhost OAuth callbacks or local APIs instead of manual `net.listen_tcp` loops. `core:http` is server-only; outbound HTTP/HTTPS clients still use `vendor:curl`.
-- **termination signals:** use `core:terminal.set_termination_handler` instead of raw `posix.sigaction` for `SIGINT`/`SIGTERM`/`SIGHUP`.
-- **CLI flags:** `core:flags` `.Unix` style requires `--` for long flags (`-flag` is never a long flag) and supports short flags (`args:"short=v"`), bundles (`-abc`), and attached values (`-oapp.out`).
+- outbound HTTP/HTTPS uses `vendor:curl` (`core:http` is server-only).
+- **avoid `vendor:stb/image` when `vendor:sdl3` suffices:** prefer `sdl.ScaleSurface` / `vendor:sdl3/image` or `core:image/{png,jpeg}` so Linux CI does not need `build_stb.sh`.
+- **avoid `core:encoding/entity` for small XML-only decoders:** `unescape_html` and `decode_xml` pull in Odin's 2,125-entry HTML5 named entity table (~140 KiB `.rodata` and ~2.5s release compile time). keep a tiny XML-only decoder when only the 5 XML entities + numeric references are needed.
+- **tmpfs file loggers:** skip userspace RAM buffers and flush timers when log files already live in tmpfs (`/run/user/<uid>` or `/tmp`); direct mutex-guarded `os.write` with size rotation is simpler and preserves the last seconds on crash.

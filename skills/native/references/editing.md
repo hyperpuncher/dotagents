@@ -4,7 +4,7 @@
 
 - **stable address:** `edit.State.builder` points to the `strings.Builder`. initialize the builder at its final owner address and never store active editors in a relocating dynamic array.
 - call `setup_once` at init, not `begin` every frame (`begin` resets selection and undo history).
-- on `dev-2026-12a+`, `core:text/edit` skips undo when no undo allocator is set (simple fields without undo need no dummy allocator). when undo is enabled, cap snapshot counts and free evicted entries through the snapshot allocator.
+- `core:text/edit` skips undo when no undo allocator is set (simple fields need no dummy allocator). when undo is enabled, cap snapshot counts and free evicted entries through the snapshot allocator.
 - refresh borrowed string views after mutations (builder growth can relocate backing storage).
 - check grapheme boundaries **after** every mutation: inserting a joiner or deleting a separator can merge neighboring emoji/flags and leave the caret inside a cluster.
 

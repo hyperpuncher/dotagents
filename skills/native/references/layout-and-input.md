@@ -1,23 +1,9 @@
 # Clay layout, clipping, and input
 
-## initialization and lifecycle
+## lifecycle gotchas
 
-- set max element count and text-cache capacity before calling `MinMemorySize`.
-- keep the arena alive for the entire lifetime of the Clay context.
-- clear the current Clay context before freeing its arena.
-- do not share process-global Clay state across concurrent threads; serialize tests with `-define:ODIN_TEST_THREADS=1`.
-
-## frame order
-
-1. apply completed worker results and update authoritative state.
-2. update layout dimensions.
-3. convert pointer coordinates via SDL and set pointer state.
-4. update scroll containers for the layout about to be built.
-5. begin layout, declare hierarchy, end layout (`clay.EndLayout(delta_time)`).
-6. consume render commands in order.
-7. present, then run end-of-frame cleanup (evicted textures, temp allocator reset).
-
-keep strings, `imageData`, `userData`, and custom payloads alive until render commands finish. dynamic ID labels may also need to survive into the next frame. never pass stack-local pointers to Clay.
+- set max element count and text-cache capacity before calling `MinMemorySize`, and clear the current Clay context before freeing its arena.
+- dynamic ID labels may need to survive into the next frame; never pass stack-local pointers to Clay. update scroll containers after pointer state and before `BeginLayout`.
 
 ## clipping and the 100-container limit
 

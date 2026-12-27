@@ -15,17 +15,16 @@
 
 ### build flags and `just` hygiene
 
-- **dev:** `-debug` (sets `ODIN_DEBUG = true`, defaults to `-o:none`; plain `odin build` uses `-o:minimal` with no debug info).
+- **dev:** `-debug`.
 - **release:** `-o:speed -source-code-locations:filename -no-rpath -extra-linker-flags:"-s"`. keep bounds/safety checks unless measured otherwise.
 - **vet:** `-vet -vet-cast -vet-style -vet-semicolon -vet-tabs -vet-atomic-access` (or `-vet -strict-style`) scoped with `-vet-packages:<list>`.
 - set `set shell := ["bash", "-euo", "pipefail", "-c"]` and `set script-interpreter := ["bash", "-euo", "pipefail"]` (for `[script]`). add `set windows-shell := ["bash", "-euc"]` + `export MSYS_NO_PATHCONV := "1"` for Windows Git Bash repos.
 - match CI runner `just` versions: `ubuntu-26.04` ships `1.45.0` (no 1.47+ `set lazy`); `ubuntu-24.04`/`ubuntu-slim` ship `1.21.0` (no `[arg]`/`[script]`).
-- prefer `just` builtins (`os()`, `arch()`, `error(...)`, `env(key, default)`, `cache_directory()`, `{{quote(var)}}`), `[group('...')]`, `[parallel]`, and recipe dependencies over nested `just` calls.
+- prefer `just` builtins (`os()`, `arch()`, `error(...)`, `env(key, default)`, `cache_directory()`, `{{quote(var)}}`), OS attributes (`[linux]`, `[macos]`, `[unix]`, `[windows]`), `[group('...')]`, `[parallel]`, and recipe dependencies over nested `just` calls.
 
 ## Clay vendoring
 
-- vendor pure Odin `clay-odin` (`types.odin`, `arena.odin`, `hash.odin`, `text.odin`, `layout.odin`, `transitions.odin`, `debug.odin`, `clay.odin`, and `LICENSE`) directly in `vendor/clay/`.
-- no `clay.h`, no C compiler step, and no per-arch `.a`/`.lib`/`.o` archives.
+- vendor pure Odin `clay-odin` directly in `vendor/clay/` (no `clay.h`, no C compiler step, no per-arch archives).
 
 ## text backend choice
 
@@ -33,18 +32,19 @@
 | ------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------- |
 | `vendor:stb/truetype`                       | minimal single-font UI, small launchers, zero extra libs                     | no complex shaping, fallback chains, or color emoji                                 | `slate`                      |
 | `vendor:sdl3/ttf`                           | cross-target apps (Linux, WASM, webOS, Android) needing shaping and fallback | manual fallback management, atlas placement sensitivity                             | `stuff`, `leantube`, `xenon` |
-| native (Pango/Cairo, CoreText, DirectWrite) | desktop apps needing native font fallback, color emoji, and rich editing     | 3 platform C bridges, higher startup/RSS; impractical where Pango is absent (webOS) | `spoti`                      |
+| native (Pango/Cairo, CoreText, DirectWrite) | desktop apps needing native font fallback, color emoji, and rich editing     | 3 platform Odin bindings (`foreign import` / `proc "com"`), higher startup/RSS; impractical where Pango is absent (webOS) | `spoti`                      |
 
 ## target build notes
 
-- **WASM (`stuff`, `qr`, `yoink`):** build Odin with `-target:wasi_wasm32 -define:SDL3_WASM_LIB=sdl3 -define:SDL3_TTF_WASM_LIB=sdl3`. on `dev-2026-12a+`, `core:math` and `base:runtime` float math are pure Odin on WASM/freestanding (no JS `odin_env` math imports).
+- **WASM (`stuff`, `qr`, `yoink`):** build Odin with `-target:wasi_wasm32 -define:SDL3_WASM_LIB=sdl3 -define:SDL3_TTF_WASM_LIB=sdl3` (no JS `odin_env` float math shims needed).
 - **Linux ARM64 (`slate`, `xenon`, `leantube`):** use `~/.cache/arm64-sysroot`, compile Odin with `-target:linux_arm64 -use-single-module -build-mode:obj`, link with `clang --target=aarch64-unknown-linux-gnu -fuse-ld=lld --sysroot=...`.
-- **Android (`leantube`, `xenon`):** `-subtarget:android` (API 29+) for `arm64-v8a` and `armeabi-v7a` (softfp-patched Odin for `armeabi-v7a`; AAPCS vs Odin `is_hfa` breaks SDL C calls otherwise), export `SDL_main` behind an `SDLActivity` subclass, isolate in `#+build linux:android`.
+- **Android (`leantube`, `xenon`):** `-subtarget:android` (API 29+) for `arm64-v8a` and `armeabi-v7a`, export `SDL_main` behind an `SDLActivity` subclass, isolate in `#+build linux:android` (see [tv and media](tv-and-media.md) for softfp ABI details).
 
 ## repo map
 
-- **desktop + native text + parallel tests + Windows/macOS:** `spoti`
+- **desktop + pure-Odin native text + pure-Odin MPRIS + parallel tests + Windows/macOS:** `spoti`
 - **desktop + WASM + Wayland DnD + Linux services + archives:** `stuff`
-- **webOS + Odroid + Android + HTTP/3 playback + `[parallel]` justfile:** `leantube`
+- **webOS + Odroid + Android + bounded-range TCP playback + pure-Odin webOS Wayland + `[parallel]` justfile:** `leantube`
 - **webOS + Odroid + Android + NFS + GLES OSD + ASS subtitles:** `xenon`
 - **minimal ARM64 launcher + `stb_truetype` + CEC + sysroot cross-build:** `slate`
+- **pure-Odin libraries & CLI:** `clay-odin`, `qr`, `yoink`
