@@ -1,5 +1,7 @@
 # dotagents
 
+my personal agent instructions, prompts, and skills.
+
 ## install
 
 ```sh
@@ -10,19 +12,18 @@ just agents
 just prompts
 
 # link a skill globally (~/.agents/skills/<skill>)
-just link brave-search
+just link image-gen
 
 # link a skill into a project (<dir>/.agents/skills/<skill>)
-just link modern-css ../my-project
+just link native ../my-project
 
 # unlink
-just unlink modern-css ../my-project
+just unlink native ../my-project
 ```
 
 ## skills
 
-| skill                                        | description                        |
-| -------------------------------------------- | ---------------------------------- |
-| [brave-search](skills/brave-search/SKILL.md) | Web search via Brave search engine |
-| [chough](skills/chough/SKILL.md)             | Fast ASR CLI tool for transcribing |
-| [modern-css](skills/modern-css/SKILL.md)     | Modern native CSS patterns         |
+| skill                                  | description                                                   |
+| -------------------------------------- | ------------------------------------------------------------- |
+| [image-gen](skills/image-gen/SKILL.md) | generate images locally with the `image` CLI and Krea 2 Turbo |
+| [native](skills/native/SKILL.md)       | build, test, and package native Odin + Clay + SDL3 apps       |
