@@ -5,7 +5,7 @@ my personal agent instructions, prompts, and skills.
 ## install
 
 ```sh
-# link AGENTS.md into pi
+# link AGENTS.md into pi (~/.pi/agent/) and blob (~/.config/blob/)
 just agents
 
 # link prompts into pi (~/.pi/agent/prompts/)
