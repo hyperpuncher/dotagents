@@ -24,4 +24,5 @@
 
 ## tools
 
-prefer: `trash` (not `rm`), `bunx`, `uv`, `fd`, `rg`, `jq`, `duckdb`, `dua`
+- prefer: `trash` (not `rm`), `bunx`, `uv`, `fd`, `rg`, `jq`, `duckdb`
+- use `brave-search "query"` for web search
